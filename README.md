@@ -27,11 +27,19 @@ The server terminal displays a live dashboard showing:
 ## Supported Requests & CoAP Response / Error Codes
 The server accepts CoAP `GET` requests (code `1`) matching the options `temp` / `temperature` and/or `hum` / `humidity` (case-insensitive).
 
-| Condition                                        | CoAP Response / Error Code   | Hex / Decimal Value | Server Behavior 
-|                                                  |                              |                     |                  
-| Valid `GET` for temperature, humidity, or both   | **2.05 Content**             | `69` (`0x45`)       | Sends packed 4-byte sensor payload in network byte order (`htonl`) and increments request counter 
-| Invalid CoAP version (`version > 1`)             | *Ignored*                    | —                   | Request is logged and ignored 
-| Invalid Token Length (`TKL > 8`, i.e. 9–15)      | **4.00 Bad Request**         | `0x80`              | Sends error response with `token_length = 0` 
-| Non-`GET` method (`POST`, `PUT`, `DELETE`, etc.) | **4.03 Forbidden**           | `0x83`              | Rejects request since only `GET` is allowed 
-| Unsupported / missing parameter option           | **5.03 Service Unavailable** | `0xA3`              | Sends empty payload with original option echoed back 
+| Condition | CoAP Response / Error Code | Hex / Decimal Value | Server Behavior |
+| :--- | :--- | :--- | :--- |
+| Valid `GET` for temperature, humidity, or both | **2.05 Content** | `69` (`0x45`) | Sends packed 4-byte sensor payload in network byte order (`htonl`) and increments request counter |
+| Invalid CoAP version (`version > 1`) | *Ignored* | — | Request is logged and ignored |
+| Invalid Token Length (`TKL > 8`, i.e. 9–15) | **4.00 Bad Request** | `0x80` | Sends error response with `token_length = 0` |
+| Non-`GET` method (`POST`, `PUT`, `DELETE`, etc.) | **4.03 Forbidden** | `0x83` | Rejects request since only `GET` is allowed |
+| Unsupported / missing parameter option | **5.03 Service Unavailable** | `0xA3` | Sends empty payload with original option echoed back |
 
+## Repository Files
+- `server9.c` – Final server-side source code with menu display, metrics, and CoAP validation/response handling
+- `.gitignore` – Excludes local compiled binaries and build artifacts
+
+## How to Compile & Run
+1. Compile the server:
+   ```bash
+   gcc server9.c -o server9
